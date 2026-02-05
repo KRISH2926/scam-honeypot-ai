@@ -200,6 +200,25 @@ def analyze_message(data: MessageInput, credentials: HTTPAuthorizationCredential
 @app.get("/")
 def read_root():
     return {
+        @app.get("/analyze")
+def analyze_test_fallback():
+    return {
+        "status": "✅ API is live",
+        "message": "This endpoint expects a POST request with a JSON body and Bearer token.",
+        "usage_hint": {
+            "method": "POST",
+            "headers": {
+                "Authorization": "Bearer changeme123",
+                "Content-Type": "application/json"
+            },
+            "body": {
+                "sender_id": "scammer001",
+                "message": "Click here to claim your prize!",
+                "channel": "sms"
+            }
+        }
+    }
+
         "status": "Scam Honeypot API is live 🚀",
         "endpoints": ["/analyze", "/auto-reply", "/conversation"]
     }
