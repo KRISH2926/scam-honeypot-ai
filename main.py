@@ -10,6 +10,11 @@ import os
 import json
 from urllib.parse import urlparse  # Add this import
 
+# Moved regex definitions to the top so they're available in all functions
+URL_REGEX = re.compile(r"https?://[^\s]+")  # More precise: stop at whitespace
+PHONE_REGEX = re.compile(r"\b\d{10}\b")
+UPI_REGEX = re.compile(r"\b\w{2,}@\w+\b")
+
 app = FastAPI()
 security = HTTPBearer()
 API_TOKEN = os.getenv("API_TOKEN", "supersecrettoken123")
@@ -92,7 +97,7 @@ def extract_urls(text: str) -> List[URLIndicator]:
     for url in urls:
         url_hash = hashlib.sha256(url.encode()).hexdigest()
         parsed = urlparse(url)
-        domain = parsed.netloc  # Fixed: use urlparse for accurate domain
+        domain = parsed.netloc
         result.append(URLIndicator(url=url, url_hash=url_hash, domain=domain))
     return result
 
@@ -192,8 +197,9 @@ def analyze_message(data: MessageInput, credentials: HTTPAuthorizationCredential
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
-
-# Add at top level
-URL_REGEX = re.compile(r"https?://[^\s]+")  # More precise: stop at whitespace
-PHONE_REGEX = re.compile(r"\b\d{10}\b")
-UPI_REGEX = re.compile(r"\b\w{2,}@\w+\b")
+@app.get("/")
+def read_root():
+    return {
+        "status": "Scam Honeypot API is live 🚀",
+        "endpoints": ["/analyze", "/auto-reply", "/conversation"]
+    }
